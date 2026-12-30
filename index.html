@@ -1,32 +1,89 @@
 <!doctype html>
-<html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Tra cứu GVCN & Bán trú</title><script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Tra cứu giáo viên & bán trú</title>
+<script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
 <style>
-*{box-sizing:border-box}body{margin:0;background:#f2f5f9;color:#1d2d3d;font:15px/1.5 "Segoe UI",Arial}header{background:linear-gradient(120deg,#123456,#1769aa);color:white;padding:28px max(20px,calc((100% - 1150px)/2));border-bottom:4px solid #e5b94d}h1{margin:0;font-size:26px}header p{margin:5px 0;color:#dceafa}main{max-width:1150px;margin:24px auto;padding:0 16px}.card{background:white;border:1px solid #e2e8f0;border-radius:14px;padding:19px;margin-bottom:16px;box-shadow:0 5px 18px #16324b0b}.search{width:100%;font-size:17px;padding:14px;border:1px solid #b9c9d8;border-radius:9px}.filters{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:10px}select{padding:11px;border:1px solid #cbd5e1;border-radius:9px;background:white}.stats{display:flex;gap:10px;flex-wrap:wrap;margin:14px 0}.stat{background:#f5f8fc;border:1px solid #e5edf5;border-radius:10px;padding:9px 14px;min-width:130px}.stat b{display:block;font-size:21px;color:#123456}.stat small,.hint{color:#68798a}.tablewrap{overflow:auto;border:1px solid #e5eaf0;border-radius:10px}table{border-collapse:collapse;width:100%;min-width:700px}th,td{padding:11px 13px;text-align:left;border-bottom:1px solid #edf0f4}th{background:#edf3f9;color:#244563;position:sticky;top:0;font-size:13px}tbody tr:hover{background:#f8fbff}.tag{background:#e8f2ff;color:#155b91;padding:3px 9px;border-radius:20px;font-size:12px}.empty{text-align:center;color:#718096;padding:30px}button{border:0;border-radius:8px;padding:9px 13px;background:#eaf0f6;color:#244563;font-weight:600;cursor:pointer}.status{font-size:13px;color:#64748b;margin-top:8px}@media(max-width:650px){.filters{grid-template-columns:1fr}header{padding:22px 18px}h1{font-size:22px}.card{padding:14px}}
-</style></head><body>
-<header><h1>TRA CỨU GIÁO VIÊN & BÁN TRÚ</h1><p>Tìm theo tên, lớp, số điện thoại, tổ chuyên môn hoặc chức vụ</p></header>
-<main><section class="card"><b>Dữ liệu đang sử dụng</b><div class="status" id="status">Đang tự động đọc data.xlsx...</div><p class="hint">Khi cập nhật danh sách, chỉ cần thay file data.xlsx trong thư mục này bằng file Excel mới (giữ nguyên tên data.xlsx), sau đó tải lại trang.</p></section>
-<section class="card"><b>Tìm kiếm</b><input id="q" class="search" placeholder="Nhập tên, lớp, SĐT, tổ, chức vụ..." disabled><div class="filters"><select id="role" disabled><option value="">Tất cả chức vụ</option></select><select id="team" disabled><option value="">Tất cả tổ</option></select><select id="cls" disabled><option value="">Tất cả lớp</option></select></div>
-<div class="stats"><div class="stat"><b id="total">0</b><small>Tổng bản ghi</small></div><div class="stat"><b id="shown">0</b><small>Kết quả phù hợp</small></div><div class="stat"><b id="classes">0</b><small>Số lớp</small></div></div>
-<div style="display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:9px"><span class="hint" id="note">Kết quả tra cứu</span><button id="clear">Xóa bộ lọc</button></div>
-<div class="tablewrap"><table><thead><tr><th>STT</th><th>Họ và tên</th><th>SĐT</th><th>Tổ</th><th>Lớp</th><th>Chức vụ</th></tr></thead><tbody id="tbody"><tr><td colspan="6" class="empty">Đang tải dữ liệu...</td></tr></tbody></table></div></section></main>
+:root{--navy:#12345a;--blue:#1769aa;--gold:#e6b94f;--bg:#f3f6fa;--ink:#1c2b3a;--muted:#64748b}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);font:15px/1.5 "Segoe UI",Arial,sans-serif;color:var(--ink)}
+header{background:linear-gradient(120deg,#102f52,#1769aa);color:white;padding:30px max(22px,calc((100% - 1180px)/2));border-bottom:4px solid var(--gold)}
+header h1{margin:0;font-size:27px}header p{margin:6px 0 0;color:#dceafb}
+main{max-width:1180px;margin:24px auto;padding:0 18px}.panel{background:white;border:1px solid #e2e8f0;border-radius:15px;padding:20px;box-shadow:0 5px 20px #16324b0b;margin-bottom:18px}
+.upload{display:flex;align-items:center;justify-content:space-between;gap:15px;flex-wrap:wrap}.upload strong{display:block;font-size:17px}.hint{color:var(--muted);font-size:13px;margin-top:4px}
+input,select{font:inherit;border:1px solid #cbd5e1;border-radius:9px;padding:11px 12px;background:white;min-width:0}input:focus,select:focus{outline:2px solid #9bc8ef;border-color:var(--blue)}
+.file{background:#edf6ff;color:#12558d;border:1px dashed #7eb5df;padding:10px 13px;max-width:100%}
+.search{width:100%;font-size:17px;padding:14px 15px}.filters{display:grid;grid-template-columns:2fr 1fr 1fr;gap:12px;margin-top:12px}
+.stats{display:flex;gap:12px;flex-wrap:wrap;margin:15px 0}.stat{background:#f5f8fc;border:1px solid #e5edf5;border-radius:11px;padding:10px 15px;min-width:130px}.stat b{display:block;font-size:22px;color:var(--navy)}.stat span{font-size:12px;color:var(--muted)}
+.status{font-size:13px;color:var(--muted);margin-top:9px}.tablewrap{overflow:auto;border:1px solid #e5eaf0;border-radius:11px}
+table{width:100%;border-collapse:collapse;min-width:760px}th{background:#edf3f9;color:#244563;text-align:left;font-size:13px;position:sticky;top:0}th,td{padding:12px 13px;border-bottom:1px solid #edf0f4}tbody tr:hover{background:#f8fbff}td:nth-child(1){color:#718096;width:55px}td:nth-child(3){font-variant-numeric:tabular-nums;white-space:nowrap}.tag{display:inline-block;border-radius:20px;padding:3px 9px;background:#e9f3ff;color:#155b91;font-size:12px}.empty{text-align:center;padding:35px;color:var(--muted)}
+button{border:0;border-radius:9px;padding:10px 14px;background:var(--blue);color:white;font-weight:600;cursor:pointer}button.secondary{background:#eaf0f6;color:#244563}
+footer{text-align:center;color:#8391a1;font-size:12px;padding:8px 15px 25px}
+@media(max-width:650px){header{padding:23px 18px}header h1{font-size:22px}.filters{grid-template-columns:1fr}.panel{padding:15px}}
+</style>
+</head>
+<body>
+<header><h1>TRA CỨU GIÁO VIÊN & BÁN TRÚ</h1><p>Tìm nhanh theo tên, lớp, số điện thoại, tổ chuyên môn hoặc chức vụ</p></header>
+<main>
+<section class="panel">
+ <div class="upload"><div><strong>1. Tải dữ liệu Excel</strong><div class="hint">Chọn file .xlsx hoặc .xls. Dữ liệu được đọc ngay trên máy, không tải lên máy chủ.</div></div><input class="file" id="file" type="file" accept=".xlsx,.xls,.xlsm"></div>
+ <div class="status" id="status">Chưa có dữ liệu. Hãy tải file Excel để bắt đầu tra cứu.</div>
+</section>
+<section class="panel">
+ <strong>2. Nhập thông tin cần tìm</strong>
+ <input id="q" class="search" type="search" placeholder="Ví dụ: Nguyễn Thị A, 5A5, 098..., Bán trú..." disabled>
+ <div class="filters">
+  <select id="role" disabled><option value="">Tất cả chức vụ</option></select>
+  <select id="team" disabled><option value="">Tất cả tổ</option></select>
+  <select id="cls" disabled><option value="">Tất cả lớp</option></select>
+ </div>
+ <div class="stats"><div class="stat"><b id="total">0</b><span>Tổng bản ghi</span></div><div class="stat"><b id="shown">0</b><span>Kết quả phù hợp</span></div><div class="stat"><b id="classes">0</b><span>Lớp có dữ liệu</span></div></div>
+ <div style="display:flex;justify-content:space-between;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:10px"><span class="hint" id="note">Kết quả sẽ hiển thị tại đây.</span><button class="secondary" id="clear" type="button">Xóa bộ lọc</button></div>
+ <div class="tablewrap"><table><thead id="thead"><tr><th>STT</th><th>Họ và tên</th><th>SĐT</th><th>Tổ</th><th>Lớp</th><th>Chức vụ</th></tr></thead><tbody id="tbody"><tr><td colspan="6" class="empty">Chưa có dữ liệu để hiển thị</td></tr></tbody></table></div>
+</section>
+</main><footer>Công cụ tra cứu nội bộ • Dữ liệu lấy từ file Excel do người dùng tải lên</footer>
 <script>
-let records=[];const $=id=>document.getElementById(id);
-function norm(v){return String(v??'').toLocaleLowerCase('vi').normalize('NFD').replace(/[\\u0300-\\u036f]/g,'').replace(/đ/g,'d').trim()}
-function esc(v){return String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+let records=[], headers=['STT','Họ và tên','SĐT','Tổ','Lớp','Chức vụ'];
+const $=id=>document.getElementById(id);
+function norm(v){return String(v??'').toLocaleLowerCase('vi').normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/đ/g,'d').trim()}
+function cell(row,keys){for(const k of keys){let i=headers.findIndex(h=>norm(h)===norm(k));if(i>=0&&row[i]!==undefined)return row[i]}return ''}
 function uniq(a){return [...new Set(a.map(x=>String(x??'').trim()).filter(Boolean))].sort((a,b)=>a.localeCompare(b,'vi',{numeric:true}))}
-function fill(id,values,label){let s=$(id);s.innerHTML='<option value="">'+label+'</option>'+values.map(v=>'<option value="'+esc(v)+'">'+esc(v)+'</option>').join('')}
-function render(){let q=norm($('q').value),role=$('role').value,team=$('team').value,cl=$('cls').value;
-let out=records.filter(r=>(!q||norm(r.join(' ')).includes(q))&&(!role||String(r[5])===role)&&(!team||String(r[3])===team)&&(!cl||String(r[4])===cl));
-$('total').textContent=records.length;$('shown').textContent=out.length;$('classes').textContent=uniq(records.map(r=>r[4])).length;$('note').textContent='Hiển thị '+out.length+' kết quả';
-$('tbody').innerHTML=out.length?out.map((r,i)=>'<tr><td>'+(i+1)+'</td>'+r.map((v,j)=>'<td>'+(j===5?'<span class="tag">'+esc(v)+'</span>':esc(v))+'</td>').join('')+'</tr>').join(''):'<tr><td colspan="6" class="empty">Không tìm thấy kết quả phù hợp.</td></tr>'}
-async function load(){try{if(!window.XLSX)throw Error('Không tải được thư viện Excel. Hãy kiểm tra Internet.');let res=await fetch('./data.xlsx?ver='+Date.now());if(!res.ok)throw Error('Không tìm thấy data.xlsx trong cùng thư mục.');let buf=await res.arrayBuffer(),book=XLSX.read(buf,{type:'array'}),out=[];
-for(let sn of book.SheetNames){let rows=XLSX.utils.sheet_to_json(book.Sheets[sn],{header:1,defval:'',raw:false}),active=false;
-for(let row of rows){let h=row.map(norm);if(h.includes('ho va ten')){active=true;continue}if(!active||!row.some(v=>String(v??'').trim()))continue;
-let vals=row.slice(0,6);if(String(vals[1]??'').trim()&&norm(vals[1])!=='ho va ten')out.push(vals)}
+function fillSelect(id,values,label){let s=$(id),old=s.value;s.innerHTML='<option value="">'+label+'</option>'+values.map(v=>'<option></option>').join('');[...s.options].slice(1).forEach((o,i)=>{o.value=values[i];o.textContent=values[i]});if(values.includes(old))s.value=old}
+function render(){
+ const q=norm($('q').value),role=$('role').value,team=$('team').value,cl=$('cls').value;
+ const out=records.filter(r=>{
+  let all=norm(r.join(' '));
+  return (!q||all.includes(q))&&(!role||String(r[5]??'').trim()===role)&&(!team||String(r[3]??'').trim()===team)&&(!cl||String(r[4]??'').trim()===cl)
+ });
+ $('total').textContent=records.length;$('shown').textContent=out.length;$('classes').textContent=uniq(records.map(r=>r[4])).length;
+ $('note').textContent=out.length?'Đang hiển thị '+out.length+' kết quả':'Không tìm thấy kết quả phù hợp.';
+ $('tbody').innerHTML=out.length?out.map((r,i)=>'<tr><td>'+ (i+1)+'</td>'+r.map((v,j)=>'<td>'+(j===5?'<span class="tag">'+esc(v)+'</span>':esc(v))+'</td>').join('')+'</tr>').join(''):'<tr><td colspan="6" class="empty">Không tìm thấy dữ liệu. Hãy thử từ khóa khác.</td></tr>';
 }
-if(!out.length)throw Error('Không tìm thấy dữ liệu. Cần có bảng với 6 cột: STT, Họ và tên, SĐT, Tổ, Lớp, Chức vụ.');
-records=out;fill('role',uniq(records.map(r=>r[5])),'Tất cả chức vụ');fill('team',uniq(records.map(r=>r[3])),'Tất cả tổ');fill('cls',uniq(records.map(r=>r[4])),'Tất cả lớp');['q','role','team','cls'].forEach(id=>$(id).disabled=false);$('status').textContent='Đã đọc '+records.length+' bản ghi từ '+book.SheetNames.length+' sheet trong data.xlsx.';render()
-}catch(e){$('status').textContent='Chưa đọc được dữ liệu: '+e.message;$('tbody').innerHTML='<tr><td colspan="6" class="empty">Kiểm tra file data.xlsx và chạy trang bằng START.bat.</td></tr>'}}
-['q','role','team','cls'].forEach(id=>$(id).addEventListener(id==='q'?'input':'change',render));$('clear').onclick=()=>{['q','role','team','cls'].forEach(id=>$(id).value='');render()};load();
+function esc(v){return String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+$('file').addEventListener('change',async e=>{
+ const f=e.target.files[0];if(!f)return;
+ if(typeof XLSX==='undefined'){$('status').textContent='Không tải được thư viện đọc Excel. Kiểm tra kết nối Internet rồi mở lại trang.';return}
+ $('status').textContent='Đang đọc '+f.name+'...';
+ try{
+  const data=await f.arrayBuffer(),book=XLSX.read(data,{type:'array',cellDates:false});let found=[];
+  for(const sn of book.SheetNames){
+   const rows=XLSX.utils.sheet_to_json(book.Sheets[sn],{header:1,defval:'',raw:false});
+   let hi=rows.findIndex(row=>row.some(v=>norm(v)==='ho va ten'));
+   if(hi<0)continue;
+   let h=rows[hi].map(v=>String(v??'').trim());
+   const idx=keys=>{for(const k of keys){let i=h.findIndex(x=>norm(x)===norm(k));if(i>=0)return i}return -1};
+   const map=[idx(['STT']),idx(['Họ và tên','Họ tên','Tên giáo viên']),idx(['SĐT','Điện thoại','Số điện thoại']),idx(['Tổ','Tổ chuyên môn']),idx(['Lớp','Lớp phụ trách']),idx(['Chức vụ','Nhiệm vụ'])];
+   for(let ri=hi+1;ri<rows.length;ri++){let row=rows[ri];if(!row.some(v=>String(v??'').trim()))continue;let r=map.map((mi,j)=>mi>=0?row[mi]:'');if(String(r[1]??'').trim())found.push(r)}
+  }
+  if(!found.length)throw new Error('Không tìm thấy bảng có cột “Họ và tên”.');
+  records=found;
+  $('q').disabled=$('role').disabled=$('team').disabled=$('cls').disabled=false;
+  fillSelect('role',uniq(records.map(r=>r[5])),'Tất cả chức vụ');fillSelect('team',uniq(records.map(r=>r[3])),'Tất cả tổ');fillSelect('cls',uniq(records.map(r=>r[4])),'Tất cả lớp');
+  $('status').textContent='Đã tải '+f.name+' • '+book.SheetNames.length+' sheet trong tệp • '+records.length+' bản ghi được nhận diện.';
+  render();
+ }catch(err){$('status').textContent='Không đọc được file: '+err.message;records=[];render()}
+});
+['q','role','team','cls'].forEach(id=>$(id).addEventListener(id==='q'?'input':'change',render));
+$('clear').addEventListener('click',()=>{$('q').value='';$('role').value='';$('team').value='';$('cls').value='';render()});
 </script></body></html>
