@@ -1,0 +1,6 @@
+CACH SU DUNG
+1. Giu 3 file trong cung mot thu muc: START.bat, index.html, data.xlsx.
+2. Bam dup START.bat de mo trang tra cuu.
+3. Khi co danh sach moi: thay file Excel cu bang file moi, dat ten chinh xac la data.xlsx. Khong doi ten index.html va START.bat.
+4. Tai lai trang trong trinh duyet (Ctrl+R).
+Luu y: Can Python tren may va ket noi Internet de tai thu vien doc Excel. Du lieu duoc doc tai may, khong gui len may chu.
